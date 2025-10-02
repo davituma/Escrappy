@@ -1,0 +1,68 @@
+lexer grammar EscrappyLexer;
+
+SC_DEL      : ';' ; //scol 
+DOT         : '.' ;
+OP_DEL      : '(' ; //open par
+CP_DEL      : ')' ; //close par
+OS_BRACKET  : '[' ;
+CS_BRACKET  : ']' ;
+COMMA       : ',' ;
+ASSIGN      : '=' ;
+MUL_OP      : '*' ;
+SUM_OP      : '+' ;
+SUB_OP      : '-' ;
+TILDE       : '~' ;
+OR          : 'OR' ;
+DIV_OP      : '/' ;
+MOD_OP      : '%' ;
+LT2         : '<<' ;
+GT2         : '>>' ;
+AND         : 'AND' ;
+PIPE        : '|' ;
+LT          : '<' ;
+LT_EQ       : '<=' ;
+GT          : '>' ;
+GT_EQ       : '>=' ;
+EQ          : '==' ;
+NOT_EQ      : '<>' ;
+
+WS          : [ \t\r\n]+ -> skip ;
+COMMENT     : '--' ~[\r\n]* -> skip ;
+
+FETCH_CM    : 'FETCH' ;
+SELECT_CM   : 'SELECT' ;
+UPDATE_CM   : 'UPDATE' ;
+SAVE_CM     : 'SAVE' ;
+SET_CM      : 'SET' ;
+REGEX_CM    : 'REGEX' ;
+PRINT_CM    : 'PRINT' ;
+FUNC_CM     : 'FUNC' ;
+RETURN_CM   : 'RETURN' ;
+
+IF_CM       : 'IF' ;
+ELSE_CM     : 'ELSE' ;
+ELSEIF_CM   : 'ELSEIF' ;
+WHERE_CM    : 'WHERE' ;
+
+WHILE_CM    : 'WHILE' ;
+DO_CM       : 'DO' ;
+FOR_CM      : 'FOR' ;
+
+IN_OP       : 'IN' ;
+
+VOID_VAR    : 'VOID' ;
+BIT_VAR     : 'BIT' ;
+BOOL_VAR    : 'BOOL' ;
+INT_VAR     : 'INT' ;
+FLOAT_VAR   : 'FLOAT' ;
+CHAR_VAR    : 'CHAR' ;
+STR_VAR     : 'STRING' ;
+
+VOID_VAL    : 'null' ;
+BOOL_VAL    : ('true'|'false') ;
+FLOAT_VAL   : ('+'|'-')?[0-9]+'.'[0-9]+ ;
+INT_VAL     : ('+'|'-')?[0-9]+ ;
+CHAR_VAL    : '\'' (~['\r\n])? '\'' ;
+STR_VAL     : '"' (~["\r\n])* '"' ;
+
+ID : [a-zA-Z_][a-zA-Z0-9_]* ;

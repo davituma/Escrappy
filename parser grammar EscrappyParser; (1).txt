@@ -1,0 +1,208 @@
+parser grammar EscrappyParser;
+
+options { tokenVocab=EscrappyLexer; }
+
+program
+    : statement* EOF
+    ;
+    
+statement
+    : selectStmt
+    | updateStmt
+    | saveStmt
+    | setStmt
+    | printStmt
+    | regexStmt
+    | ifStmt
+    | whileStmt
+    | forStmt
+    | doStmt
+    | exprStmt
+    | functionDeclaration
+    | variableDeclaration SC_DEL
+    ;
+    
+selectStmt 
+    : SELECT_CM expression SC_DEL
+    ;
+    
+updateStmt 
+    : UPDATE_CM expression SET_CM assignmentList (WHERE_CM condition)? SC_DEL
+    ;
+    
+saveStmt   
+    : SAVE_CM expression SC_DEL
+    ;
+    
+setStmt    
+    : SET_CM assignmentList SC_DEL
+    ;
+    
+printStmt  
+    : PRINT_CM expression SC_DEL
+    ;
+    
+regexStmt  
+    : REGEX_CM expression ASSIGN expression SC_DEL
+    ;
+    
+exprStmt
+    : expression SC_DEL
+    ;
+
+varTypes
+    : BIT_VAR | BOOL_VAR | INT_VAR | FLOAT_VAR | CHAR_VAR | STR_VAR
+    ;
+    
+variableDeclaration 
+    : varTypes ID
+    | varTypes ID ASSIGN expression
+    | varTypes ID arrayAccess
+    | varTypes ID arrayAccess ASSIGN expression
+    ;
+    
+arrayAccess
+    : OS_BRACKET expression CS_BRACKET
+    | OS_BRACKET expression CS_BRACKET arrayAccess
+    ;
+    
+assignmentList 
+    : assignment (COMMA assignment)*
+    ;
+    
+assignment     
+    : ID ASSIGN expression
+    ;
+
+multiplicativeOp
+    : MUL_OP 
+    | DIV_OP 
+    | MOD_OP
+    ;
+    
+additiveOp
+    : SUM_OP 
+    | SUB_OP
+    ;
+    
+relationalOp
+    : LT 
+    | LT_EQ 
+    | GT 
+    | GT_EQ
+    ;
+    
+equalityOp
+    : EQ 
+    | NOT_EQ
+    ;
+    
+logicalOp
+    : AND 
+    | OR
+    ;
+
+expression
+    : literal                                       # LiteralExpr
+    | ID                                            # VariableExpr
+    | ID arrayAccess                    # ArrayAccessExpr
+    | ID arrayAccess ASSIGN expression # ArrayAssignmentExpr
+    | functionCall                                  # FunctionCallExpr
+    | regexFunction                                 # RegexFunctionExpr
+    | OP_DEL expression CP_DEL                      # ParenthesizedExpr
+    | expression multiplicativeOp expression        # MultiplicativeExpr
+    | expression additiveOp expression              # AdditiveExpr
+    | expression relationalOp expression            # RelationalExpr
+    | expression equalityOp expression              # EqualityExpr
+    | expression logicalOp expression               # LogicalExpr
+    | expression IN_OP OP_DEL literalList CP_DEL    # InExpr
+    | ID ASSIGN expression                          # AssignmentExpr
+    ;
+
+functionDeclaration
+    : functionVoidDeclaration
+    | functionReturnDeclaration
+    ;
+
+functionVoidDeclaration
+    : FUNC_CM VOID_VAR ID OP_DEL parameterList? CP_DEL block
+    ;
+
+functionReturnDeclaration
+    : FUNC_CM varTypes? ID OP_DEL parameterList? CP_DEL blockReturn
+    ;
+
+
+parameterList
+    : parameter (COMMA parameter)*
+    ;
+
+parameter
+    : varTypes ID
+    ;
+
+returnStmt
+    : RETURN_CM expression SC_DEL
+    ;
+
+functionCall : ID OP_DEL (expression (COMMA expression)*)? CP_DEL ;
+regexFunction : REGEX_CM OP_DEL expression COMMA expression CP_DEL;
+literalList : literal (COMMA literal)* ;
+literal
+    : INT_VAL
+    | FLOAT_VAL
+    | STR_VAL
+    | CHAR_VAL
+    | BOOL_VAL
+    ;
+    
+ifStmt
+    : IF_CM condition block elseParts
+    ;
+    
+elseParts
+    : elseIfStmt
+    | elseStmt
+    | 
+    ;
+
+elseIfStmt
+    : ELSEIF_CM condition block elseParts
+    ;
+
+elseStmt
+    : ELSE_CM block
+    ;
+    
+whileStmt
+    : WHILE_CM condition block
+    ;
+    
+doStmt
+    : DO_CM block WHILE_CM condition SC_DEL
+    ;
+    
+forStmt    
+    : FOR_CM OP_DEL forInit SC_DEL condition SC_DEL forUpdate CP_DEL block
+    ;
+    
+forInit    
+    : assignmentList 
+    | variableDeclaration
+    ;
+    
+forUpdate  
+    : assignmentList
+    ;
+    
+condition
+    : expression
+    ;
+    
+block
+    : OP_DEL statement* CP_DEL
+    ;
+
+blockReturn
+    : OP_DEL statement* returnStmt CP_DEL
+    ;
